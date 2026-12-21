@@ -1,0 +1,68 @@
+#!/usr/bin/python3
+"""Connect Sioyek inverse search to the Neovim window that opened the PDF."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+AEROSPACE = "/opt/homebrew/bin/aerospace"
+NEOVIM = "/opt/nvim/bin/nvim"
+SIOYEK = "/Applications/sioyek.app/Contents/MacOS/sioyek"
+
+
+def focused_terminal_window():
+    if os.environ.get("REX_BLOCK"):
+        expected_app = "com.superlogical.rex"
+    elif os.environ.get("GHOSTTY_SURFACE_ID") or os.environ.get("TERM_PROGRAM") == "ghostty":
+        expected_app = "com.mitchellh.ghostty"
+    else:
+        return ""
+
+    try:
+        result = subprocess.run(
+            [AEROSPACE, "list-windows", "--focused", "--format", "%{window-id}|%{app-bundle-id}"],
+            capture_output=True,
+            text=True,
+            timeout=1,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+    window_id, _, app = result.stdout.strip().partition("|")
+    return window_id if result.returncode == 0 and window_id.isdecimal() and app == expected_app else ""
+
+
+def return_to_source(server, window_id, source, line):
+    if not line.isdecimal():
+        return 1
+    source = str(Path(source).resolve()).replace("'", "''")
+    expression = f"vimtex#view#inverse_search({int(line)}, '{source}')"
+    result = subprocess.run(
+        [NEOVIM, "--server", server, "--remote-expr", expression],
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    if result.returncode != 0 or result.stdout.strip() != "0":
+        return 1
+    if window_id.isdecimal():
+        subprocess.run([AEROSPACE, "focus", "--window-id", window_id], timeout=2)
+    return 0
+
+
+def launch_viewer(args):
+    server = os.environ.get("NVIM")
+    if server and "--inverse-search" in args:
+        index = args.index("--inverse-search") + 1
+        window_id = focused_terminal_window() or "-"
+        args[index] = f'"{Path(__file__).resolve()}" --return-to-source "{server}" {window_id} "%1" %2'
+    os.execv(SIOYEK, [SIOYEK, *args])
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--return-to-source"]:
+        if len(sys.argv) != 6:
+            sys.exit(1)
+        sys.exit(return_to_source(*sys.argv[2:]))
+    launch_viewer(sys.argv[1:])

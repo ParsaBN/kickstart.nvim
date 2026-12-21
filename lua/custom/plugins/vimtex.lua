@@ -6,7 +6,7 @@ return {
     init = function()
       -- VimTeX configuration goes here, e.g.
       vim.g.vimtex_view_method = 'sioyek'
-      vim.g.vimtex_view_sioyek_exe = '/Applications/sioyek.app/Contents/MacOS/sioyek'
+      vim.g.vimtex_view_sioyek_exe = vim.fn.stdpath('config') .. '/bin/sioyek-focus'
 
       -- This is already the default, but makes the setup explicit.
       vim.g.vimtex_compiler_method = 'latexmk'

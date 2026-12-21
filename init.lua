@@ -987,5 +987,8 @@ vim.g.sass_recommended_style = 0
 vim.g.vimtex_view_method = 'sioyek'
 vim.g.vimtex_callback_progpath = 'nvim'
 
+vim.opt.wrap = true
+vim.opt.linebreak = true
+
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
