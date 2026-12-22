@@ -220,6 +220,9 @@ vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper win
 
 vim.keymap.set('i', 'jj', '<Esc>', { noremap = true, silent = true })
 
+-- go to function definition
+vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { desc = 'Go to definition' })
+
 -- [[ Basic Autocommands ]]
 --  See `:help lua-guide-autocommands`
 
