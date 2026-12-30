@@ -993,5 +993,12 @@ vim.g.vimtex_callback_progpath = 'nvim'
 vim.opt.wrap = true
 vim.opt.linebreak = true
 
+vim.keymap.set({ "n", "x" }, "j", function()
+  return vim.v.count == 0 and "gj" or "j"
+end, { expr = true })
+
+vim.keymap.set({ "n", "x" }, "k", function()
+  return vim.v.count == 0 and "gk" or "k"
+end, { expr = true })
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
